@@ -30,63 +30,6 @@ engine = create_engine(
 )
 
 # ============================================================
-# AQI CALCULATION
-# ============================================================
-
-def get_aqi_co(co_ppm):
-    if co_ppm < 3.5:
-        return "Excellent", "#00e400"
-    elif co_ppm < 8.7:
-        return "Good", "#92d050"
-    elif co_ppm < 30:
-        return "Moderate", "#ffff00"
-    elif co_ppm < 87:
-        return "Poor", "#ff7e00"
-    else:
-        return "Hazardous", "#ff0000"
-
-
-def get_aqi_co2(co2_ppm):
-    if co2_ppm < 600:
-        return "Excellent", "#00e400"
-    elif co2_ppm < 1000:
-        return "Good", "#92d050"
-    elif co2_ppm < 1500:
-        return "Moderate", "#ffff00"
-    elif co2_ppm < 2000:
-        return "Poor", "#ff7e00"
-    else:
-        return "Very Poor", "#ff0000"
-
-
-def overall_aqi(co_ppm, co2_ppm):
-
-    ranking = [
-        "Excellent",
-        "Good",
-        "Moderate",
-        "Poor",
-        "Very Poor",
-        "Hazardous"
-    ]
-
-    co_cat, _ = get_aqi_co(co_ppm)
-    co2_cat, _ = get_aqi_co2(co2_ppm)
-
-    worst = max(co_cat, co2_cat, key=lambda x: ranking.index(x))
-
-    colors = {
-        "Excellent": "#00e400",
-        "Good": "#92d050",
-        "Moderate": "#ffff00",
-        "Poor": "#ff7e00",
-        "Very Poor": "#ff0000",
-        "Hazardous": "#7e0023"
-    }
-
-    return worst, colors[worst]
-
-# ============================================================
 # LOAD MODEL
 # ============================================================
 
@@ -185,9 +128,6 @@ for i in range(FUTURE_STEPS):
     m7 = float(np.clip(m7, 0, 50))
     m135 = float(np.clip(m135, 200, 2000))
 
-    # AQI
-    aqi_label, aqi_color = overall_aqi(m7, m135)
-
     # SAVE ROW
     future_rows.append({
         "waktu": predict_time,
@@ -195,8 +135,8 @@ for i in range(FUTURE_STEPS):
         "humidity": round(h, 2),
         "gasMQ7": round(m7, 2),
         "gasMQ135": round(m135, 2),
-        "aqi_label": aqi_label,
-        "aqi_color": aqi_color,
+        "aqi_label": None,
+        "aqi_color": None,
         "created_at": created_time
     })
 
